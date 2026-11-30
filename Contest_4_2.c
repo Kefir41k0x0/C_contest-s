@@ -5,6 +5,8 @@ long long factorial(int N);
 
 int main(void) {
 
+    int q;
+    scanf("%d", &q);
     
 
     return 0;
