@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 typedef struct Label_s {
     char name[16];
@@ -18,6 +19,7 @@ typedef struct AgeStats_s {
 
 void calcStats(const Label *arr, int cnt, NameStats *oNames, AgeStats *oAges);
 
+void printStats(NameStats *oNames, AgeStats *oAges);
 
 int main(void) {
 
@@ -34,17 +36,50 @@ int main(void) {
     char trash[5];
     Label array[N];
     for (int i = 0; i < N; i++) {
-        fscanf(file, "%s", array[i].name);
-        fscanf(file, "%d", array[i].age);
+        fscanf(file, "%s", &array[i].name);
+        fscanf(file, "%d", &array[i].age);
         fscanf(file, "%s", trash);
     }
 
     fclose(file);
 
-    for (int i = 0; i < N; i++) {
-        printf("%s %d\n", array[i].name, array[i].age);
-    }
-    
-    printf("%d\n", N);
+    NameStats oNames = {0, 0};
+    AgeStats oAges = {0, 0, 0};
+
+    calcStats(array, N, &oNames, &oAges);
+
+    printStats(&oNames, &oAges);
+
     return 0;
+}
+
+void calcStats(const Label *arr, int cnt, NameStats *oNames, AgeStats *oAges) {
+
+    for (int i = 0; i < cnt; i++) {
+        if (arr[i].age >= 18) {
+            (oAges->cntAdults)++;
+        }
+        if (arr[i].age < 14) {
+            (oAges->cntKids)++;
+        }
+        if (strlen(arr[i].name) > 10) {
+            (oNames->cntLong)++;
+        }
+        (oAges->cntTotal)++;
+        (oNames->cntTotal)++;
+    }
+
+    return;
+}
+
+void printStats(NameStats *oNames, AgeStats *oAges) {
+
+    printf("names: total = %d\n\
+names: long = %d\n\
+ages: total = %d\n\
+ages: adult = %d\n\
+ages: kid = %d\n", oNames->cntTotal, oNames->cntLong,\
+oAges->cntTotal, oAges->cntAdults, oAges->cntKids);
+
+    return;
 }
