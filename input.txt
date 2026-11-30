@@ -1,8 +1,9 @@
-7
-Zoya 17 let
-Kirill 5 let
-Ivan 1 let
-Vasiliy 15 let
-Tutankhamun 3360 let
-Innokentiy 21 let
-Dozdraperma 70 let
+100 8
+10
+1
+26
+47
+73
+52
+69
+96
