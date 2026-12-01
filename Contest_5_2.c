@@ -27,14 +27,14 @@ int main(void) {
         char *ARR(arr,i) = calloc(sizeof(char), 1);
     }
 
-    int k = 0;
+    int key = 0;
     for (int i = 0; i < N; i++) {
         char word[MAX_ONE_TARGET];
 
-        if ((fscanf(file_in, "%d", &k) != 1) && (fscanf(file_in, "%s", &word) != 1)) {
+        if ((fscanf(file_in, "%d", &key) != 1) && (fscanf(file_in, "%s", &word) != 1)) {
             return 1;
         }
-        append_in_dynamic_array((ARR(arr, k)), word);
+        append_in_dynamic_array((ARR(arr, key)), word);
     }
 
     fclose(file_in);
@@ -46,7 +46,15 @@ int main(void) {
 
     for (int i = 0; i < MAX_RANGE_NUM; i++) {
         if (ARR(arr, i)[0] != '\0') {
-            fprintf(file_out, "%d %s", i, )
+            fprintf(file_out, "\n%d ", i);
+            for (int j = 0; ARR(arr, i)[j] != '\0';j++) {
+                if (ARR(arr, i)[j] != 32) {
+                    fprintf(file_out, "%c", ARR(arr, i)[j]);
+                }
+                else {
+                    fprintf(file_out, "\n%d ", i);
+                }
+            }
         }
     }
 
