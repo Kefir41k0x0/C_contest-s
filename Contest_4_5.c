@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 
 typedef struct LongNum_s {
     int len;
@@ -23,6 +22,7 @@ int main(void) {
         return 1;
     }
     fclose(file);
+
     LongNum N_fib = fibonachi_LongNum(N);
 
     for (int i = N_fib.len - 1; i >= 0; i--) {
