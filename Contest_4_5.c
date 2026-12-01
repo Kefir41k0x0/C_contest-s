@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 typedef struct LongNum_s {
     int len;
@@ -35,10 +36,22 @@ LongNum fibonachi_LongNum(int N) {
 
     LongNum N_fib = {1, 1};
 
-    if (N < 2) {
+    /*if (N < 3) {
         return N_fib;
     } 
-    return plus_LongNum(fibonachi_LongNum(N - 1), fibonachi_LongNum(N - 2));
+    return plus_LongNum(fibonachi_LongNum(N - 1), fibonachi_LongNum(N - 2));*/
+    LongNum *arr_fib = calloc(sizeof(LongNum), N + 1);
+    arr_fib[1] = N_fib;
+    arr_fib[2] = N_fib;
+
+    for (int i = 3; i < N + 1; i++) {
+        arr_fib[i] = plus_LongNum(arr_fib[i - 1], arr_fib[i - 2]);
+    }
+
+    LongNum result = arr_fib[N];
+    free(arr_fib);
+
+    return result;
 }
 
 LongNum plus_LongNum(LongNum a, LongNum b) {
