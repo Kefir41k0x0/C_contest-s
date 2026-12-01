@@ -1,12 +1,12 @@
 #include <stdio.h>
+#include <string.h>
 
 int fibonachi_N(int N);
 
 int main(void) {
 
-    int N = 12;
-    int fib_N = fibonachi_N(N);
-    printf("%d", fib_N);
+    char arr[3] = "HI";
+    printf("%d", strlen(arr));
 
     return 0;
 }
