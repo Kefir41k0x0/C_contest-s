@@ -36,11 +36,8 @@ LongNum fibonachi_LongNum(int N) {
 
     LongNum N_fib = {1, 1};
 
-    /*if (N < 3) {
-        return N_fib;
-    } 
-    return plus_LongNum(fibonachi_LongNum(N - 1), fibonachi_LongNum(N - 2));*/
-    LongNum *arr_fib = calloc(sizeof(LongNum), N + 1);
+    LongNum arr_fib[N + 1];
+
     arr_fib[1] = N_fib;
     arr_fib[2] = N_fib;
 
@@ -49,7 +46,6 @@ LongNum fibonachi_LongNum(int N) {
     }
 
     LongNum result = arr_fib[N];
-    free(arr_fib);
 
     return result;
 }
