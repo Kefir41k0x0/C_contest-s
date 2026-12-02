@@ -8,6 +8,7 @@ typedef struct ring_buffer_s {
     int count;
 } ring;
 
+ring *init_rb(int N);
 void push_head(ring *deck, int value);
 void push_tail(ring *deck, int value);
 int pop_head(ring *deck);
@@ -27,25 +28,9 @@ int main(void) {
         return 1;
     }
 
-    ring *left = calloc(sizeof(ring), 1);
-    if (left == NULL) {
-        return 1;
-    }
-    ring *right = calloc(sizeof(ring), 1);
-    if (right == NULL) {
-        return 1;
-    }
-    int *arr_left = calloc(sizeof(int), 2*N + 1);
-    if (arr_left == NULL) {
-        return 1;
-    }
-        int *arr_right = calloc(sizeof(int), 2*N + 1);
-    if (arr_right == NULL) {
-        return 1;
-    }
-        left->array = arr_left;
-    right->array = arr_right;
-
+    ring *left = init(N);
+    ring *right = init(N);
+    
     char *operation = calloc(sizeof(char), M);
     for (int i = 0; i < 0; i++) {
         if ((fscanf(file_in, "%c", operation[i])) != 1) {
@@ -91,4 +76,19 @@ int *hex_binary(char num) {
 void tosovka(ring *left, ring *right, int *comand) {
 
     return;
+}
+
+ring *init_rb(int N) {
+
+    ring *deck = calloc(sizeof(ring), 1);
+    if (deck == NULL) {
+        return 1;
+    }
+    int *arr_deck = calloc(sizeof(int), 2*N + 1);
+    if (arr_deck == NULL) {
+        return 1;
+    }
+    deck->array = arr_deck;
+
+    return deck;
 }
