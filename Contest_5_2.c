@@ -9,7 +9,7 @@ typedef struct dyn_arr_s {
 } dyn_arr;
 
 void append_in_dynamic_array(dyn_arr *array, char *word);
-void init_dynamic_array(dyn_arr *arr);
+void init_dynamic_array(dyn_arr *array);
 
 #define MAX_ONE_TARGET (8) //строка может быть максимум 7 символов + '\0'
 #define MAX_RANGE_NUM (1e6 + 1) //максимальное значение из диапозона для for
@@ -77,20 +77,20 @@ void append_in_dynamic_array(dyn_arr *array, char *word) {
     return;
 }
 
-void init_dynamic_array(dyn_arr *arr) {
+void init_dynamic_array(dyn_arr *array) {
     
-    ((arr->cap) == 0 ) ? (arr->cap = 2) : ((arr->cap) *= KOEF_CAP);
-    char **new_arr = calloc(sizeof(char *), arr->cap);
+    ((array->cap) == 0 ) ? (array->cap = 2) : ((array->cap) *= KOEF_CAP);
+    char **new_arr = calloc(sizeof(char *), array->cap);
     if (new_arr == NULL) {
         return;
     }
 
-    for (int i = 0; i < arr->size; i++) {
-        new_arr[i] = arr->arr[i];
+    for (int i = 0; i < array->size; i++) {
+        new_arr[i] = array->arr[i];
     }
 
-    free(arr->arr);
-    arr->arr = new_arr;
+    free(array->arr);
+    array->arr = new_arr;
     
     return;
 }
