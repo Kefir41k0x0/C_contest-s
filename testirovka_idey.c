@@ -1,20 +1,19 @@
 #include <stdio.h>
-#include <string.h>
-
-int fibonachi_N(int N);
 
 int main(void) {
 
-    char arr[3] = "HI";
-    printf("%d", strlen(arr));
+    int new_num = 7;
+    int binary[4] = {0};
+    int i = 0;
+    while (new_num != 0) {
+        binary[3 - i] = (new_num && 1);
+        new_num >>= 1;
+        i++;
+    }
+
+    for (int i = 0; i < 4; i++) {
+        printf("%d", binary[i]);
+    }
 
     return 0;
-}
-
-int fibonachi_N(int N) {
-
-    if (N < 3) {
-        return 1;
-    }
-    return fibonachi_N(N - 1) + fibonachi_N(N - 2);
 }

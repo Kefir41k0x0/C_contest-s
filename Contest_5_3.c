@@ -71,6 +71,23 @@ int pop_tail(ring *deck) {
 
 int *hex_binary(char num) {
 
+    int new_num;
+    if (num >= '0' && num <= '9') {
+        new_num = num - 48;
+    }
+    else {
+        new_num = num - 55;
+    }
+
+    int *binary[4];
+    int i = 0;
+    while (new_num != 0) {
+        binary[3 - i] = (new_num && 1);
+        new_num >>= 1;
+        i++;
+    }
+
+    return binary;
 }
 
 void tosovka(ring *left, ring *right, int *comand) {
