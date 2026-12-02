@@ -3,16 +3,16 @@
 
 typedef struct ring_buffer_s {
     int *array;
-    int head;
-    int tail;
+    int down;
+    int up;
     int count;
 } ring;
 
 ring *init_rb(int N);
-void push_head(ring *deck, int value);
-void push_tail(ring *deck, int value);
-int pop_head(ring *deck);
-int pop_tail(ring *deck);
+void push_down(ring *deck, int value);
+void push_up(ring *deck, int value);
+int pop_down(ring *deck);
+int pop_up(ring *deck);
 int *hex_binary(char num);
 void tosovka(ring *left, ring *right, int *comand);
 
@@ -32,6 +32,9 @@ int main(void) {
     ring *right = init(N);
     
     char *operation = calloc(sizeof(char), M);
+    if (operation == NULL) {
+        return 1;
+    }
     for (int i = 0; i < 0; i++) {
         if ((fscanf(file_in, "%c", operation[i])) != 1) {
             return 1;
@@ -51,43 +54,43 @@ int main(void) {
     return 0;
 }
 
-void push_head(ring *deck, int value) {
+void push_down(ring *deck, int value) {
 
     return;
 }
 
-void push_tail(ring *deck, int value) {
+void push_up(ring *deck, int value) {
 
     return;
 }
 
-int pop_head(ring *deck) {
+int pop_down(ring *deck) {
 
 }
 
-int pop_tail(ring *deck) {
+int pop_up(ring *deck) {
 
 }
 
-int *hex_binary(char num) {
+int *hex_binary(char hex_num) {
 
-    int new_num;
-    if (num >= '0' && num <= '9') {
-        new_num = num - 48;
+    int dec_num;
+    if (hex_num >= '0' && hex_num <= '9') {
+        dec_num = hex_num - 48;
     }
     else {
-        new_num = num - 55;
+        dec_num = hex_num - 55;
     }
 
-    int *binary[4];
+    int *bin_num[4];
     int i = 0;
-    while (new_num != 0) {
-        binary[3 - i] = (new_num && 1);
-        new_num >>= 1;
+    while (dec_num != 0) {
+        bin_num[3 - i] = (dec_num && 1);
+        dec_num >>= 1;
         i++;
     }
 
-    return binary;
+    return bin_num;
 }
 
 void tosovka(ring *left, ring *right, int *comand) {
