@@ -2,13 +2,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-char *append_in_dynamic_array(char *array, char *word);
-char *init_dynamic_array(char *arr);
+typedef struct dyn_arr_s {
+    char **arr;
+    int size;
+    int cap;
+} dyn_arr;
 
-#define ARR(name, num) name##num
-#define MAX_ONE_TARGET 8 //строка может быть максимум 7 символов + '\0'
+void append_in_dynamic_array(dyn_arr *array, char *word);
+void init_dynamic_array(dyn_arr *arr);
+
+#define MAX_ONE_TARGET (8) //строка может быть максимум 7 символов + '\0'
 #define MAX_RANGE_NUM (1e6 + 1) //максимальное значение из диапозона для for
-
+#define KOEF_CAP (2)
 
 
 int main(void) {
@@ -23,18 +28,16 @@ int main(void) {
         return 1;
     }
 
-    for (int i = 0; i < MAX_RANGE_NUM; i++) {
-        char *ARR(arr,i) = calloc(sizeof(char), 1);
-    }
+    dyn_arr *arr = calloc(sizeof(dyn_arr), MAX_RANGE_NUM);
 
     int key = 0;
     for (int i = 0; i < N; i++) {
         char word[MAX_ONE_TARGET];
-
-        if ((fscanf(file_in, "%d", &key) != 1) && (fscanf(file_in, "%s", &word) != 1)) {
+        int key;
+        if ((fscanf(file_in, "%d", &key) != 1) || (fscanf(file_in, "%s", &word) != 1)) {
             return 1;
         }
-        append_in_dynamic_array((ARR(arr, key)), word);
+        append_in_dynamic_array(&arr[key], word);
     }
 
     fclose(file_in);
@@ -45,45 +48,49 @@ int main(void) {
     }
 
     for (int i = 0; i < MAX_RANGE_NUM; i++) {
-        if (ARR(arr, i)[0] != '\0') {
-            fprintf(file_out, "\n%d ", i);
-            for (int j = 0; ARR(arr, i)[j] != '\0';j++) {
-                if (ARR(arr, i)[j] != 32) {
-                    fprintf(file_out, "%c", ARR(arr, i)[j]);
-                }
-                else {
-                    fprintf(file_out, "\n%d ", i);
-                }
+        if (arr[i].size != 0) {
+            for (int j = 0; j < arr[i].size; j++) {
+                fprintf(file_out, "%d %s\n", i, arr[i].arr[j]);
             }
         }
     }
 
+    free(arr);
     fclose(file_out);
 
     return 0;
 }
 
-char *append_in_dynamic_array(char *array, char *word) {
-    int len = strlen(array);
-    init_dynamic_array(array);
+void append_in_dynamic_array(dyn_arr *array, char *word) {
     
-    array[len + 1] = 32;
-    for (int i = 0; word[i] != '\0'; i++) {
-        array[len + 1 + i] = word[i];
+    if (array->size == array->cap) {
+        init_dynamic_array(array);
     }
+    char *ptr = calloc(sizeof(char), strlen(word) + 1);
+    if (ptr == NULL) {
+        return;
+    }
+    strcpy(ptr, word);
     
-    return array;
+    array->arr[(array->size)++] = ptr;
+
+    return;
 }
 
-char *init_dynamic_array(char *arr) {
-
-    char *new_arr = calloc(sizeof(char), strlen(arr) + MAX_ONE_TARGET);
+void init_dynamic_array(dyn_arr *arr) {
+    
+    ((arr->cap) == 0 ) ? (arr->cap = 2) : ((arr->cap) *= KOEF_CAP);
+    char **new_arr = calloc(sizeof(char *), arr->cap);
     if (new_arr == NULL) {
-        perror("");
+        return;
     }
 
-    strcpy(new_arr, arr);
-    free(arr);
+    for (int i = 0; i < arr->size; i++) {
+        new_arr[i] = arr->arr[i];
+    }
 
-    return new_arr;
+    free(arr->arr);
+    arr->arr = new_arr;
+    
+    return;
 }
