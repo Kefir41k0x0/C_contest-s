@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 typedef struct ring_buffer_s {
     int *array;
@@ -27,10 +28,22 @@ int main(void) {
     }
 
     ring *left = calloc(sizeof(ring), 1);
+    if (left == NULL) {
+        return 1;
+    }
     ring *right = calloc(sizeof(ring), 1);
+    if (right == NULL) {
+        return 1;
+    }
     int *arr_left = calloc(sizeof(int), 2*N + 1);
-    int *arr_right = calloc(sizeof(int), 2*N + 1);
-    left->array = arr_left;
+    if (arr_left == NULL) {
+        return 1;
+    }
+        int *arr_right = calloc(sizeof(int), 2*N + 1);
+    if (arr_right == NULL) {
+        return 1;
+    }
+        left->array = arr_left;
     right->array = arr_right;
 
     char *operation = calloc(sizeof(char), M);
