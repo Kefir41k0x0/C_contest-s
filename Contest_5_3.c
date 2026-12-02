@@ -9,12 +9,14 @@ typedef struct ring_buffer_s {
 } ring;
 
 ring *init_rb(int N);
-void push_down(ring *deck, int value);
-void push_up(ring *deck, int value);
-int pop_down(ring *deck);
-int pop_up(ring *deck);
+void push_down(ring *deck, int value, int N);
+void push_up(ring *deck, int value, int N);
+int pop_down(ring *deck, int N);
+int pop_up(ring *deck, int N);
 int *hex_binary(char num);
-void tosovka(ring *left, ring *right, int *comand);
+void tosovka(ring *left, ring *right, int *comand, int N);
+
+#define MAX_SIZE_RING(N) ((N) * 2 + 1)
 
 int main(void) {
 
@@ -22,24 +24,29 @@ int main(void) {
     if (file_in == NULL) {
         return 1;
     }
+
     int N;
     int M;
-    if (fscanf(file_in, "%d %d", &N, &M) != 1) {
+    if ((fscanf(file_in, "%d", &N) != 1) || (fscanf(file_in, "%d", &M) != 1)) {
         return 1;
     }
 
-    ring *left = init_rb(N);
-    ring *right = init_rb(N);
-    
-    char *operation = calloc(sizeof(char), M);
-    if (operation == NULL) {
-        return 1;
+    ring *left = init_rb(MAX_SIZE_RING(N));
+    ring *right = init_rb(MAX_SIZE_RING(N));
+
+    for (int i = 1; i < N + 1; i++) {
+        push_down(left, i, N);
+        push_down(right, -i, N);
     }
+
     for (int i = 0; i < 0; i++) {
-        if ((fscanf(file_in, "%c", operation[i])) != 1) {
+        char operation;
+        if ((fscanf(file_in, "%c", operation)) != 1) {
             return 1;
         }
+        tosovka(left, right, hex_binary(operation), N);
     }
+    
     fclose(file_in);
 
     FILE *file_out = fopen("output.txt", "w");
@@ -47,6 +54,21 @@ int main(void) {
         return 1;
     }
 
+    fprintf(file_out, "%d ", left->count);
+    for (int i = 0; (left->down - 1) != (left->up); i++) {
+        int card = pop_up(left, N);
+        if (card != 0) {
+            fprintf(file_out, "%d ", card);
+        }
+    }
+
+    fprintf(file_out, "\n%d ", right->count);
+    for (int i = 0; (right->down - 1) != (right->up); i++) {
+        int card = pop_up(right, N);
+        if (card != 0) {
+            fprintf(file_out, "%d ", card);
+        }
+    }
 
 
     fclose(file_out);
@@ -54,23 +76,42 @@ int main(void) {
     return 0;
 }
 
-void push_down(ring *deck, int value) {
+void push_down(ring *deck, int value, int N) {
 
-
-    return;
-}
-
-void push_up(ring *deck, int value) {
+    deck->down--;
+    deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)] = value;
+    deck->count++;
 
     return;
 }
 
-int pop_down(ring *deck) {
+void push_up(ring *deck, int value, int N) {
 
+    deck->up++;
+    deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)] = value;
+    deck->count++;
+
+    return;
 }
 
-int pop_up(ring *deck) {
+int pop_down(ring *deck, int N) {
 
+    int card = deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)];
+    deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)] = 0;
+    deck->down++;
+    deck->count--;
+
+    return card;
+}
+
+int pop_up(ring *deck, int N) {
+
+    int card = deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)];
+    deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)] = 0;
+    deck->up--;
+    deck->count--;
+
+    return card;
 }
 
 int *hex_binary(char hex_num) {
@@ -97,7 +138,43 @@ int *hex_binary(char hex_num) {
     return bin_num;
 }
 
-void tosovka(ring *left, ring *right, int *comand) {
+void tosovka(ring *left, ring *right, int *comand, int N) {
+
+    int card;
+    if (comand[0] == 1) {
+        if (comand[1] == 1) {
+            card = pop_down(right, N);
+        }
+        else {
+            card = pop_up(right, N);
+        }
+    }
+    else {
+        if (comand[1] == 1) {
+            card = pop_down(left, N);
+        }
+        else {
+            card = pop_up(left, N);
+        }
+    }
+
+    if (comand[2] == 1) {
+        if (comand[3] == 1) {
+            push_down(right,card, N);
+        }
+        else {
+            push_up(right,card, N);
+        }
+    }
+    else {
+        if (comand[3] == 1) {
+            push_down(left,card, N);
+        }
+        else {
+            push_up(left,card, N);
+        }
+    }
+    free(comand);
 
     return;
 }
@@ -108,7 +185,7 @@ ring *init_rb(int N) {
     if (deck == NULL) {
         perror("NULL");
     }
-    int *arr_deck = calloc(sizeof(int), 2*N + 1);
+    int *arr_deck = calloc(sizeof(int), N);
     if (arr_deck == NULL) {
         perror("NULL");
     }

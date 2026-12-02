@@ -1,7 +1,2 @@
-1 a
-2 hello
-3 qwerty
-3 string
-3 ab
-5 world
-6 good
+5 1 2 3 4 5 
+5 -1 -2 -3 -4 -5 
