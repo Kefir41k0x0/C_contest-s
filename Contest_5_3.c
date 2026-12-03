@@ -15,6 +15,7 @@ int pop_down(ring *deck, int N);
 int pop_up(ring *deck, int N);
 int *hex_binary(char num);
 void tosovka(ring *left, ring *right, int *comand, int N);
+void print_in_out(FILE *out, ring *deck, int N);
 
 #define MAX_SIZE_RING(N) ((N) * 2 + 1)
 
@@ -27,7 +28,7 @@ int main(void) {
 
     int N;
     int M;
-    if ((fscanf(file_in, "%d", &N) != 1) || (fscanf(file_in, "%d", &M) != 1)) {
+    if ((fscanf(file_in, "%d", &N) != 1) || (fscanf(file_in, "%d\n", &M) != 1)) {
         return 1;
     }
 
@@ -39,9 +40,9 @@ int main(void) {
         push_down(right, -i, N);
     }
 
-    for (int i = 0; i < 0; i++) {
+    for (int i = 0; i < M; i++) {
         char operation;
-        if ((fscanf(file_in, "%c", operation)) != 1) {
+        if ((fscanf(file_in, "%c", &operation)) != 1) {
             return 1;
         }
         tosovka(left, right, hex_binary(operation), N);
@@ -54,22 +55,8 @@ int main(void) {
         return 1;
     }
 
-    fprintf(file_out, "%d ", left->count);
-    for (int i = 0; (left->down - 1) != (left->up); i++) {
-        int card = pop_up(left, N);
-        if (card != 0) {
-            fprintf(file_out, "%d ", card);
-        }
-    }
-
-    fprintf(file_out, "\n%d ", right->count);
-    for (int i = 0; (right->down - 1) != (right->up); i++) {
-        int card = pop_up(right, N);
-        if (card != 0) {
-            fprintf(file_out, "%d ", card);
-        }
-    }
-
+    print_in_out(file_out, left, N);
+    print_in_out(file_out, right, N);
 
     fclose(file_out);
 
@@ -129,8 +116,8 @@ int *hex_binary(char hex_num) {
         perror("NULL");
     }
     int i = 0;
-    while (dec_num != 0) {
-        bin_num[3 - i] = (dec_num && 1);
+    while (i < 4) {
+        bin_num[3 - i] = (dec_num & 1);
         dec_num >>= 1;
         i++;
     }
@@ -142,6 +129,9 @@ void tosovka(ring *left, ring *right, int *comand, int N) {
 
     int card;
     if (comand[0] == 1) {
+        if (right->count == 0) {
+            return;
+        }
         if (comand[1] == 1) {
             card = pop_down(right, N);
         }
@@ -150,6 +140,9 @@ void tosovka(ring *left, ring *right, int *comand, int N) {
         }
     }
     else {
+        if (left->count == 0) {
+            return;
+        }
         if (comand[1] == 1) {
             card = pop_down(left, N);
         }
@@ -160,18 +153,18 @@ void tosovka(ring *left, ring *right, int *comand, int N) {
 
     if (comand[2] == 1) {
         if (comand[3] == 1) {
-            push_down(right,card, N);
+            push_down(right, card, N);
         }
         else {
-            push_up(right,card, N);
+            push_up(right, card, N);
         }
     }
     else {
         if (comand[3] == 1) {
-            push_down(left,card, N);
+            push_down(left, card, N);
         }
         else {
-            push_up(left,card, N);
+            push_up(left, card, N);
         }
     }
     free(comand);
@@ -192,4 +185,19 @@ ring *init_rb(int N) {
     deck->array = arr_deck;
 
     return deck;
+}
+
+void print_in_out(FILE *out, ring *deck, int N) {
+
+    fprintf(out, "%d ", deck->count);
+    for (int i = 0; (deck->down - 1) != (deck->up); i++) {
+        int card = pop_up(deck, N);
+        if (card != 0) {
+            fprintf(out, "%d ", card);
+        }
+    }
+
+    fprintf(out, "\n");
+
+    return;
 }
