@@ -9,6 +9,7 @@ typedef struct ring_buffer_s {
 } ring;
 
 ring *init_rb(int N);
+void free_ring(ring *deck);
 void push_down(ring *deck, int value, int N);
 void push_up(ring *deck, int value, int N);
 int pop_down(ring *deck, int N);
@@ -68,10 +69,8 @@ int main(void) {
     print_in_out(file_out, left, N);
     print_in_out(file_out, right, N);
 
-    free(left->array);
-    free(left);
-    free(right->array);
-    free(right);
+    free_ring(left);
+    free_ring(right);
 
     fclose(file_out);
 
@@ -216,6 +215,14 @@ void print_in_out(FILE *out, ring *deck, int N) {
     }
 
     fprintf(out, "\n");
+
+    return;
+}
+
+void free_ring(ring *deck) {
+    
+    free(deck->array);
+    free(deck);
 
     return;
 }
