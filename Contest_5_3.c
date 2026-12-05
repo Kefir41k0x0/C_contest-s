@@ -28,12 +28,18 @@ int main(void) {
 
     int N;
     int M;
-    if ((fscanf(file_in, "%d", &N) != 1) || (fscanf(file_in, "%d\n", &M) != 1)) {
+    if ((fscanf(file_in, "%d", &N) != 1) || (fscanf(file_in, "%d", &M) != 1)) {
         return 1;
     }
 
-    ring *left = init_rb(MAX_SIZE_RING(N));
-    ring *right = init_rb(MAX_SIZE_RING(N));
+    ring *left = init_rb(N);
+    if (left == NULL) {
+        return 1;
+    }
+    ring *right = init_rb(N);
+    if (right == NULL) {
+        return 1;
+    }
 
     for (int i = 1; i < N + 1; i++) {
         push_down(left, i, N);
@@ -42,10 +48,14 @@ int main(void) {
 
     for (int i = 0; i < M; i++) {
         char operation;
-        if ((fscanf(file_in, "%c", &operation)) != 1) {
+        if ((fscanf(file_in, " %c", &operation)) != 1) {
             return 1;
         }
-        tosovka(left, right, hex_binary(operation), N);
+        int *comand = hex_binary(operation);
+        if (comand == NULL) {
+            return 1;
+        }
+        tosovka(left, right, comand, N);
     }
     
     fclose(file_in);
@@ -58,6 +68,11 @@ int main(void) {
     print_in_out(file_out, left, N);
     print_in_out(file_out, right, N);
 
+    free(left->array);
+    free(left);
+    free(right->array);
+    free(right);
+
     fclose(file_out);
 
     return 0;
@@ -65,8 +80,8 @@ int main(void) {
 
 void push_down(ring *deck, int value, int N) {
 
-    deck->down--;
-    deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)] = value;
+    deck->down = ((MAX_SIZE_RING(N) + deck->down - 1) % MAX_SIZE_RING(N));
+    deck->array[deck->down] = value;
     deck->count++;
 
     return;
@@ -74,8 +89,8 @@ void push_down(ring *deck, int value, int N) {
 
 void push_up(ring *deck, int value, int N) {
 
-    deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)] = value;
-    deck->up++;
+    deck->array[deck->up] = value;
+    deck->up = (MAX_SIZE_RING(N) + deck->up + 1) % MAX_SIZE_RING(N);
     deck->count++;
 
     return;
@@ -83,9 +98,9 @@ void push_up(ring *deck, int value, int N) {
 
 int pop_down(ring *deck, int N) {
 
-    int card = deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)];
-    deck->array[(MAX_SIZE_RING(N) + deck->down) % MAX_SIZE_RING(N)] = 0;
-    deck->down++;
+    int card = deck->array[deck->down];
+    deck->array[deck->down] = 0;
+    deck->down = ((MAX_SIZE_RING(N) + deck->down + 1) % MAX_SIZE_RING(N));
     deck->count--;
 
     return card;
@@ -93,9 +108,9 @@ int pop_down(ring *deck, int N) {
 
 int pop_up(ring *deck, int N) {
 
-    deck->up--;
-    int card = deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)];
-    deck->array[(MAX_SIZE_RING(N) + deck->up) % MAX_SIZE_RING(N)] = 0;
+    deck->up = (MAX_SIZE_RING(N) + deck->up - 1) % MAX_SIZE_RING(N);
+    int card = deck->array[deck->up];
+    deck->array[deck->up] = 0;
     deck->count--;
 
     return card;
@@ -113,7 +128,7 @@ int *hex_binary(char hex_num) {
 
     int *bin_num = calloc(sizeof(int), 4);
     if (bin_num == NULL) {
-        perror("NULL");
+        return NULL;
     }
     int i = 0;
     while (i < 4) {
@@ -178,11 +193,12 @@ ring *init_rb(int N) {
 
     ring *deck = calloc(sizeof(ring), 1);
     if (deck == NULL) {
-        perror("NULL");
+        return NULL;
     }
-    int *arr_deck = calloc(sizeof(int), N);
+    int *arr_deck = calloc(sizeof(int), MAX_SIZE_RING(N));
     if (arr_deck == NULL) {
-        perror("NULL");
+        free(deck);
+        return NULL;
     }
     deck->array = arr_deck;
 
