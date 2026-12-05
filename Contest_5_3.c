@@ -69,10 +69,10 @@ int main(void) {
     print_in_out(file_out, left, N);
     print_in_out(file_out, right, N);
 
+    fclose(file_out);
+
     free_ring(left);
     free_ring(right);
-
-    fclose(file_out);
 
     return 0;
 }
@@ -220,7 +220,7 @@ void print_in_out(FILE *out, ring *deck, int N) {
 }
 
 void free_ring(ring *deck) {
-    
+
     free(deck->array);
     free(deck);
 
