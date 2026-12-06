@@ -174,12 +174,14 @@ void tosovka(ring *left, ring *right, int *comand, int N) {
     return;
 }
 
+/**/
 ring *init_rb(int N) {
 
     ring *deck = calloc(sizeof(ring), 1);
     if (deck == NULL) {
         perror("NULL");
     }
+    
     int *arr_deck = calloc(sizeof(int), N);
     if (arr_deck == NULL) {
         perror("NULL");

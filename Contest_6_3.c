@@ -90,6 +90,7 @@ bool add_to_arr(dyn_arr *d_arr, char *value) {
 void remove_in_arr(dyn_arr *d_arr, int index) {
 
     free(d_arr->array[index]);
+    d_arr->array[index] = NULL;
 
     return;
 }
@@ -117,6 +118,7 @@ void print_cnt_symbol(FILE *out, dyn_arr *d_arr, int index, char symbol) {
     return;
 }
 
+
 void free_dyn_arr(dyn_arr *d_arr) {
 
     for (int i = 0; i < d_arr->size; i++) {
@@ -141,6 +143,9 @@ bool operation(FILE *in, FILE*out, dyn_arr *d_arr) {
             return false;
         }
         char *value = malloc(sizeof(char) * (len + 1));
+        if (value == NULL) {
+            return false;
+        }
         for (int i = 0; i < len; i++) {
             if (fscanf(in, " %c", &(value[i])) != 1) {
                 free(value);

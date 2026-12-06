@@ -2,12 +2,23 @@
 #include <stdlib.h>
 
 typedef struct Node_s {
-    char value[8];
+    char *value;
+    int cur_id;
     int next_id;
 } node;
 
-node *init_arr(int N, FILE *in);
+typedef struct Arr_node_s {
+    node **arr;
+    node *head;
+    int next_id;
+} arr_node;
 
+arr_node *init_node_arr(FILE *in, int N, int head_id, int Q);
+node *init_arr(arr_node *array, int N, FILE *in, int Q);
+int add_node(arr_node *array, int index, char value);
+char remove_node(arr_node *array, int index);
+node *search_node(arr_node *array, int index);
+bool operation(arr_node *arr_node, int comand, FILE *out);
 
 int main(void) {
 
@@ -23,16 +34,18 @@ int main(void) {
 
     int T;
     int N;
+    int F;
     int Q;
     if (fscanf(file_in, "%d", &T) != 1) {
         return 1;
     }
 
     for (int i = 0; i < T; i++) {
-        if ((fscanf(file_in, " %d", &N) != 1) || (fscanf(file_in, " %d", &Q) != 1)) {
+        if ((fscanf(file_in, " %d", &N) != 1) || (fscanf(file_in, " %d", &F) != 1)\
+         || (fscanf(file_in, " %d", &Q) != 1)) {
             return 1;
         }
-        node *array = init_arr(N, file_in);
+        arr_node *array = init_node_arr(file_in, N, F, Q);
         if (array == NULL) {
             return NULL;
         }
@@ -45,19 +58,78 @@ int main(void) {
     return 0;
 }
 
-node *init_arr(int N, FILE *in) {
+arr_node *init_node_arr(FILE *in, int N, int head_id, int Q) {
+    arr_node *array = calloc(sizeof(arr_node), 1);
+    if (array == NULL) {
+        return NULL;
+    }
+    array->arr = init_arr(array, N, in, Q);
+    if (array->arr == NULL) {
+        free(array);
+        return NULL;
+    }
 
-    node *arr_ptr = calloc(sizeof(node), N);
+    array->head = search_node(array, head_id);
+
+    return array;
+}
+
+node *init_arr(arr_node *array, int N, FILE *in, int Q) {
+
+    node **arr_ptr = calloc(sizeof(node *), (N + Q));
     if (arr_ptr == NULL) {
         return NULL;
     }
 
     for (int i = 0; i < N; i++) {
-        if ((fscanf(in, " %s", arr_ptr[i].value) != 1 )|| (fscanf(in, " %d", arr_ptr[i].next_id) != 1)) {
+        if ((fscanf(in, " %s", arr_ptr[i]->value) != 1 ) ||\
+         (fscanf(in, " %d", arr_ptr[i]->next_id) != 1)) {
             free(arr_ptr);
             return NULL;
         }
+        arr_ptr[i]->cur_id = i;
+        array->next_id++;
     }
 
     return arr_ptr;
+}
+
+int add_node(arr_node *array, int index, char value) {
+
+    node *cur_node = search_node(array, index);
+    node *new_node;
+    new_node->cur_id = array->next_id++;
+    new_node->value = value;
+    new_node->next_id = cur_node->next_id;
+    cur_node->next_id = new_node->cur_id;
+
+    return new_node->cur_id;
+}
+
+char remove_node(arr_node *array, int index) {
+
+    return value;
+}
+
+node *search_node(arr_node *array, int index) {
+
+    if (index == -1) {
+        return array->head;
+    }
+
+    int current_id;
+    int i = 0;
+    while (current_id != index) {
+        current_id = array->arr[i]->cur_id;
+        i++;
+    }
+
+    return array->arr[current_id];
+}
+
+bool operation(arr_node *arr_node, int comand, FILE *out) {
+
+
+
+    return true;
 }
