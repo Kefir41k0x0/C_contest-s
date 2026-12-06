@@ -108,6 +108,14 @@ int add_node(arr_node *array, int index, char value) {
 
 char remove_node(arr_node *array, int index) {
 
+    node *cur_node = search_node(array, index);
+    node *removed_node = (search_node(array, cur_node->next_id));
+    cur_node->next_id = removed_node->cur_id;
+    char value = &(removed_node->value);
+    free(removed_node->value);
+    free(removed_node);
+    removed_node = NULL;
+
     return value;
 }
 
