@@ -26,7 +26,7 @@ int main(void) {
         return 1;
     }
 
-    FILE* file_out = fopen("input.txt", "w");
+    FILE* file_out = fopen("output.txt", "w");
     if (file_out == NULL) {
         return 1;
     }
@@ -65,6 +65,10 @@ bool init_arr(dyn_arr *d_arr) {
     char **new_array = calloc(sizeof(char*), d_arr->cap);
     if (new_array == NULL) {
         return false;
+    }
+
+    for (int i = 0; i < d_arr->size; i++) {
+        new_array[i] = d_arr->array[i];
     }
     free(d_arr->array);
     d_arr->array = new_array;
@@ -115,6 +119,10 @@ void print_cnt_symbol(FILE *out, dyn_arr *d_arr, int index, char symbol) {
 
 void free_dyn_arr(dyn_arr *d_arr) {
 
+    for (int i = 0; i < d_arr->size; i++) {
+        free(d_arr->array[i]);
+    }
+
     free(d_arr->array);
     free(d_arr);
 
@@ -127,16 +135,19 @@ bool operation(FILE *in, FILE*out, dyn_arr *d_arr) {
     if (fscanf(in, " %d", &comand) != 1) {
         return false;
     }
-
     if (comand == 0) {
         int len;
         if (fscanf(in, " %d", &len) != 1) {
             return false;
         }
         char *value = malloc(sizeof(char) * (len + 1));
-        if (fscanf(in, " %s", &value) != 1) {
-            return false;
+        for (int i = 0; i < len; i++) {
+            if (fscanf(in, " %c", &(value[i])) != 1) {
+                free(value);
+                return false;
+            }
         }
+        value[len] = '\0';
         if (add_to_arr(d_arr, value) == false) {
             return false;
         }
