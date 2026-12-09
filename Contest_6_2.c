@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
+#include <string.h>
 
 typedef struct Node_s {
     char *value;
@@ -81,14 +83,14 @@ arr_node *init_node_arr(FILE *in, int N, int head_id, int Q) {
         return NULL;
     }
     array->head = search_node(array, head_id);
-    printf("%s\n", &array->head->value);
+    
     
     return array;
 }
 
 node **init_arr(arr_node *array, int N, FILE *in, int Q) {
 
-    node **arr_ptr = malloc(sizeof(node *) * (N + Q));
+    node **arr_ptr = calloc(sizeof(node *), (N + Q));
     if (arr_ptr == NULL) {
         return NULL;
     }
@@ -106,16 +108,23 @@ node **init_arr(arr_node *array, int N, FILE *in, int Q) {
 
         arr_ptr[i]->value = malloc(8 * sizeof(char));
         if (arr_ptr[i]->value == NULL) {
+            for (int j = 0; j < i; j++) {
+                free(arr_ptr[j]->value);
+                free(arr_ptr[j]);
+            } 
             free(arr_ptr);
             return NULL;
         }
         if ((fscanf(in, " %7s", arr_ptr[i]->value) != 1 ) ||\
          (fscanf(in, " %d", &arr_ptr[i]->next_id) != 1)) {
-            free(arr_ptr[i]->value);
+             for (int j = 0; j < i; j++) {
+                free(arr_ptr[j]->value);
+                free(arr_ptr[j]);
+            } 
             free(arr_ptr);
             return NULL;
         }
-        printf("%s %d\n", arr_ptr[i]->value, arr_ptr[i]->next_id);
+        
         arr_ptr[i]->cur_id = i;
         array->next_id++;
     }
@@ -134,7 +143,9 @@ int add_node(arr_node *array, int index, char *value) {
     }
 
     node *cur_node = search_node(array, index);
-    printf("%d\n", cur_node->cur_id);
+    if (cur_node == NULL) {
+        return -13;
+    }
     node *new_node = calloc(sizeof(node), 1);
     if (new_node == NULL) {
         return -13;
@@ -145,9 +156,10 @@ int add_node(arr_node *array, int index, char *value) {
         return -13;
     } 
     new_node->cur_id = array->next_id++;
-    new_node->value = value;
+    strcpy(new_node->value, value);
     new_node->next_id = cur_node->next_id;
     cur_node->next_id = new_node->cur_id;
+    array->arr[new_node->cur_id] = new_node;
 
     return new_node->cur_id;
 }
@@ -160,10 +172,10 @@ char *remove_node(arr_node *array, int index) {
     }
 
     node *cur_node = search_node(array, index);
-    node *removed_node = (search_node(array, cur_node->next_id));
-    cur_node->next_id = removed_node->cur_id;
+    node *removed_node = search_node(array, cur_node->next_id);
+    cur_node->next_id = removed_node->next_id;
     char *value = removed_node->value;
-    free(removed_node->value);
+    array->arr[removed_node->cur_id] = NULL;
     free(removed_node);
     removed_node = NULL;
 
@@ -172,14 +184,11 @@ char *remove_node(arr_node *array, int index) {
 
 node *search_node(arr_node *array, int index) {
 
-    int current_id = 0;
-    int i = 0;
-    while (current_id != index) {
-        current_id = array->arr[i]->cur_id;
-        i++;
+    if (index < 0 || index >= array->next_id) {
+        return NULL;
     }
 
-    return array->arr[current_id];
+    return array->arr[index];
 }
 
 bool operation(arr_node *array, FILE *out, FILE *in) {
@@ -188,18 +197,20 @@ bool operation(arr_node *array, FILE *out, FILE *in) {
     if (fscanf(in, " %d", &comand) != 1) {
         return false;
     }
-    printf("op = %d\n", comand);
     if (comand == 0) {
         int index;
         char *value = malloc(8 * sizeof(char));
-        if ((fscanf(in, " %d", &index) != 1) || (fscanf(in, " %7s", &value) != 1)) {
+        if (value == NULL) {
+            return false;
+        }
+        if ((fscanf(in, " %d", &index) != 1) || (fscanf(in, " %7s", value) != 1)) {
             return false;
         }
         int result = add_node(array, index, value);
         if (result == -13) {
             return false;
         }
-        printf("%d\n", result);
+        free(value);
         fprintf(out, "%d\n", result);
     }
     else if (comand == 1) {
@@ -208,7 +219,8 @@ bool operation(arr_node *array, FILE *out, FILE *in) {
             return false;
         }
         char *result = remove_node(array, index);
-        fprintf(out, "%s\n", &result);
+        fprintf(out, "%s\n", result);
+        free(result);
     }
     else {
         return false;
@@ -220,8 +232,10 @@ bool operation(arr_node *array, FILE *out, FILE *in) {
 void free_arr_node(arr_node *array, int N, int Q) {
 
     for (int i = 0; i < (N + Q); i++) {
-        free(array->arr[i]->value);
-        free(array->arr[i]);
+        if (array->arr[i] != NULL) {
+            free(array->arr[i]->value);
+            free(array->arr[i]);
+        }
     }
     free(array->arr);
     free(array);
@@ -240,9 +254,15 @@ int new_head(arr_node *array, char *value) {
     if (n_head->value == NULL) {
         return -13;
     }
-    n_head->value = value;
+    strcpy(n_head->value, value);
     n_head->cur_id = array->next_id++;
-    n_head->next_id = array->head->cur_id;
+    if (array->head == NULL) {
+        n_head->next_id = -1;
+    }
+    else {
+        n_head->next_id = array->head->cur_id;
+    }
+    array->arr[n_head->cur_id] = n_head;
     array->head = n_head;
 
     return n_head->cur_id;
@@ -252,8 +272,13 @@ char *remove_head(arr_node *array) {
 
     char *head_value = array->head->value;
     node *old_head = array->head;
-    array->head = search_node(array, old_head->next_id);
-    free(old_head->value);
+    if (array->head->next_id == -1) {
+        array->head = NULL;
+    }
+    else {
+        array->head = search_node(array, old_head->next_id);
+    }
+    array->arr[old_head->cur_id] = NULL;
     free(old_head);
 
     return head_value;
@@ -261,8 +286,13 @@ char *remove_head(arr_node *array) {
 
 void print_array(arr_node *array, FILE *out) {
 
-    for (int i = 0; array->arr[i]->next_id != -1; i++) {
-        fprintf(out, "%s", array->arr[i]->value);
+    node *cur_node = array->head;
+    while (cur_node != NULL) {
+        fprintf(out, "%s\n", cur_node->value);
+        if (cur_node->next_id == -1) {
+            break;
+        }
+        cur_node = search_node(array, cur_node->next_id);
     }
 
     return;
