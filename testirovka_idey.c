@@ -6,11 +6,8 @@
 int main(void) {
 
     
-    int i = 2;
-    if (i == 2) {
-        perror("i = 2");
-        printf("%d", i);
-    }
+    printf("%d", 1 << 7);
+
     return 0;
 }
 
