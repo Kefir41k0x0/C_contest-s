@@ -6,7 +6,7 @@
 int main(void) {
 
     
-    printf("%d", 1 << 7);
+    printf("%d", 3 / 2);
 
     return 0;
 }
